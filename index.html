@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Midnight Post · A letter for 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100e27;color:#fff5df;text-align:center;font:16px Arial,sans-serif}
+canvas,body:before{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+body:before{content:"";background:radial-gradient(ellipse at 50% 110%,#ffb378 0%,#cd6476 17%,#663c69 36%,transparent 65%),linear-gradient(#090d24,#292454 62%,#845177)}
+main{position:relative;margin:auto;width:min(100%,510px);min-height:100dvh;display:flex;flex-direction:column;padding: max(20px,env(safe-area-inset-top)) 23px max(24px,env(safe-area-inset-bottom))}
+nav{display:flex;gap:5px}b{height:3px;flex:1;border-radius:4px;background:#ffffff38}b.on{background:#ffe1ad}
+header,footer{display:flex;align-items:center;justify-content:space-between;letter-spacing:2.4px;font-size:10px;font-weight:bold}
+header{margin-top:14px}footer{justify-content:center;gap:14px;color:#ffdfbc}footer:before,footer:after{content:"";width:35px;height:1px;background:#ffdfbc77}
+button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:12px}
+#back{font-size:23px;padding:5px;width:40px}section{margin:auto 0;padding:25px 0}
+h1{font:normal clamp(38px,6.6dvh,62px)/1.04 Georgia,serif;letter-spacing:-1.6px;margin:16px 0 22px;overflow-wrap:anywhere;text-wrap:balance}
+em{color:#ffdc9e}p{font:21px/1.48 Georgia,serif;margin:20px auto 32px;max-width:340px;text-wrap:balance}
+#go{background:#ffe6be;color:#331f35;border-radius:40px;padding:17px 32px;font-weight:600;font-size:15px;box-shadow:0 6px 34px #f6a04b35;transition:.25s}
+#go:hover{transform:translateY(-3px);background:#fff2db}
+input{cursor:text;display:block;width:85%;margin:0 auto 28px;border-bottom:1px solid #ffd59a;text-align:center;font:italic 26px Georgia}
+input::placeholder{color:#ffeed6bb}
+#mail{width:min(72vw,36dvh,300px);animation:float 5s ease-in-out infinite;filter:drop-shadow(0 14px 20px #170c2977);cursor:pointer}
+#star{display:block;margin:0 auto 24px;font-size:90px;color:#ffdf99;text-shadow:0 0 35px orange;animation:float 3s infinite alternate;touch-action:none;user-select:none}
+#star.charging{animation:shine 1.1s forwards}
+[hidden]{display:none!important}
+@keyframes shine{to{transform:scale(1.75) rotate(90deg);text-shadow:0 0 60px #fff}}
+@keyframes float{0%,100%{transform:translateY(2px) rotate(-6deg)}50%{transform:translateY(-9px) rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<canvas id="sky"></canvas>
+<main><nav aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></nav>
+<header><span>☾ &nbsp; MIDNIGHT POST</span><button id="back" aria-label="Back">←</button><span id="date">31 DEC 26</span></header>
+<section aria-live="polite">
+<svg id="mail" viewBox="0 0 320 213" aria-hidden="true">
+<defs>
+<linearGradient id="paper" x2=".3" y2="1"><stop stop-color="#fff6d9"/><stop offset="1" stop-color="#e8b078"/></linearGradient>
+<radialGradient id="wax" cx=".32" cy=".23" r=".8"><stop stop-color="#f77b63"/><stop offset=".65" stop-color="#b52638"/><stop offset="1" stop-color="#720e28"/></radialGradient>
+</defs>
+<rect x="27" y="30" width="266" height="158" rx="7" fill="url(#paper)"/>
+<path d="M28 185L159 81L292 185Z" fill="#ffe3b9" stroke="#d8a173"/>
+<path d="M28 35L151 134Q160 141 170 134L292 35" fill="#ab673e" opacity=".35"/>
+<path d="M28 34Q28 30 35 30H286Q292 30 292 34L170 126Q160 134 150 126Z" fill="url(#paper)" stroke="#fff1ce"/>
+<circle cx="161" cy="124" r="27" fill="#723124" opacity=".5"/>
+<circle cx="160" cy="121" r="26" fill="url(#wax)" stroke="#991b2d" stroke-width="2"/>
+<circle cx="160" cy="121" r="20" fill="none" stroke="#ff9372"/>
+<path fill="#ffd799" d="M160 105Q162 119 174 121Q162 123 160 137Q158 123 146 121Q158 119 160 105"/>
+<path fill="#ffe497" d="M19 2q2 22 18 23Q21 27 19 48Q17 27 1 25Q17 23 19 2M298 137q2 19 16 20Q300 159 298 177Q296 159 282 157Q296 155 298 137"/>
+</svg>
+<h1 id="heading"></h1><p id="copy"></p>
+<input id="who" aria-label="First name, optional" maxlength="24" placeholder="Your first name" autocomplete="off">
+<button id="star" aria-label="Release your wish">✦</button>
+<button id="go"></button>
+</section><footer>NEW YEAR’S EVE</footer></main>
+<script>
+const $=id=>document.getElementById(id), c=$('sky'),ctx=c.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+let step=0,w,h,dots=[],sparks=[],next=0,timer
+function resize(){
+ w=innerWidth;h=innerHeight;let r=Math.min(devicePixelRatio,2)
+ c.width=w*r;c.height=h*r;ctx.setTransform(r,0,0,r,0,0)
+ dots=Array.from({length:Math.min(650,w*h/2400)},()=>[Math.random()*w,Math.random()*h,Math.random()**4*1.6+.4,Math.random()*7])
+}
+function burst(x,y){
+ let color=['#ffcf78','#fff1bf','#ffa59e','#c9bdff'][Math.floor(Math.random()*4)]
+ for(let i=0;i<85;i++){let a=i*2.4,s=Math.random()**.35*130;sparks.push({x,y,u:s*Math.cos(a),v:s*Math.sin(a),color,start:performance.now()})}
+}
+function draw(t){
+ ctx.clearRect(0,0,w,h)
+ for(let [x,y,r,a] of dots){
+ ctx.globalAlpha=.57+.4*Math.sin(t*.0015+a);ctx.fillStyle='#ffe7ba'
+ ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()
+ if(r>1.85){ctx.fillRect(x-.45,y-6,1,12);ctx.fillRect(x-4,y-.45,8,1)}
+ }
+ if(step===5&&t>next&&!reduce){burst(w*Math.random(),h*(Math.random()*.31+.06));next=t+620}
+ sparks=sparks.filter(s=>{
+ let k=Math.max(0,(t-s.start)/1500);if(k>=1)return false
+ let f=1-(1-k)**3;ctx.globalAlpha=1-k;ctx.strokeStyle=s.color;ctx.lineWidth=1.6
+ let x=s.x+s.u*f,y=s.y+s.v*f+80*k*k
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-s.u*.09*(1-k),y-s.v*.09*(1-k)-6*k);ctx.stroke();return true})
+ if(!reduce)requestAnimationFrame(draw)
+}
+onresize=()=>{resize();if(reduce)draw(0)};onresize();if(!reduce)requestAnimationFrame(draw)
+const who=$('who'),star=$('star'),go=$('go')
+function show(n){
+ clearTimeout(timer);star.classList.remove('charging');step=n;sparks=[]
+ let person=who.value.trim()
+ let [title,msg,label]=[
+ ['A little letter<br><em>for you.</em>','Before the countdown, can I borrow a minute?','Open the letter  →'],
+ ['Who’s opening<br><em>this letter?</em>','A nickname works, too.','Read my letter  →'],
+ ['Hey, <em></em>','You know those tiny bits of a year that never make it into a photo dump?','Keep reading  →'],
+ ['I’m thinking of<br><em>those bits.</em>','A laugh halfway through a serious conversation. A “reached home?” at midnight. I’m glad there’s a little bit of you in my year.','One more thing  →'],
+ ['Keep one wish<br><em>to yourself.</em>','Hold the star until it leaves your hands.','Tap to release  ✧'],
+ ['Happy New Year,<br><em></em>','I hope 2027 gives you a Tuesday so good you remember the date forever.','Read again  ↻']
+ ][n]
+ $('heading').innerHTML=title
+ if(n===2||n===5)$('heading').querySelector('em').textContent=(person||'you')+(n===5?'!':'.')
+ $('copy').textContent=msg;go.textContent=label
+ $('mail').hidden=n!==0;who.hidden=n!==1;star.hidden=n!==4;$('back').hidden=!n;$('date').hidden=!!n
+ document.querySelector('footer').textContent=n===5?'01 JANUARY 2027':'NEW YEAR’S EVE'
+ document.querySelectorAll('b').forEach((b,i)=>b.classList.toggle('on',i<=n))
+ if(!reduce)document.querySelector('section').animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:650,easing:'ease-out'})
+ if(n===5&&!reduce)burst(w/2,h*.22)
+}
+who.oninput=()=>go.textContent=who.value.trim()?'Read my letter  →':'Continue without a name  →'
+go.onclick=()=>{if(step===5)who.value='';show((step+1)%6);if(step===1)who.oninput()}
+$('mail').onclick=()=>go.click()
+$('back').onclick=()=>{show(step-1);if(step===1)who.oninput()}
+who.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){who.blur();go.click()}}
+star.onpointerdown=e=>{star.setPointerCapture(e.pointerId);star.classList.add('charging');clearTimeout(timer);timer=setTimeout(()=>show(5),1100)}
+star.onpointerup=star.onpointercancel=()=>{clearTimeout(timer);star.classList.remove('charging')}
+star.onclick=e=>{if(!e.detail)show(5)}
+star.oncontextmenu=e=>e.preventDefault()
+document.querySelector('main').onclick=e=>{if(!e.target.closest('button,input,svg')&&[2,3].includes(step))show(step+(e.clientX<w*.25?-1:1))}
+show(0)
+</script></html>
