@@ -59,12 +59,6 @@ strong span{display:inline-block;color:transparent;background:linear-gradient(11
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#star.lit{background:#704920}canvas{display:none}}
 
-#sound{min-height:44px;min-width:44px;justify-content:center;position:absolute;top:calc(max(22px,env(safe-area-inset-top)) + 5px);left:50%;transform:translateX(-50%);z-index:2}
-#sound svg{width:23px;stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 1px 3px black)}
-#sound[aria-pressed="true"] .slash{display:none}
-header{position:relative;z-index:1}
-@media(prefers-reduced-motion:no-preference){#sound[aria-pressed="true"] .waves{animation:pulse 1.6s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.38}}}
-
 nav i:after{transition:none;transform:scaleX(var(--fill,0))}
 main[data-page="1"],main[data-page="2"],main[data-page="3"],main[data-page="5"]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 figure{pointer-events:none}
@@ -73,7 +67,7 @@ figure{pointer-events:none}
 <figure></figure><canvas aria-hidden="true"></canvas>
 <nav aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></nav>
 <header><span>NEW YEAR’S EVE</span><span id="count"></span></header>
-<button id="sound" aria-label="Play music" aria-pressed="false"><svg viewBox="0 0 26 24"><path d="M3 9H7L13 4V20L7 15H3Z"/><path class="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="slash" d="M2 2L24 22"/></svg></button>
+
 <audio loop preload="auto" playsinline></audio>
 <section aria-live="polite">
 <h1></h1><p></p>
@@ -684,22 +678,16 @@ function glitter(finale,origin){
 }
 
 
-const music=$('audio'), toggle=$('#sound')
+const music=$('audio')
 music.src='data:audio/mpeg;base64,'+document.querySelector('#track').textContent.trim()
 music.volume=.58
-let wanted=true
-function status(){
- const on=!music.paused
- toggle.setAttribute('aria-pressed',String(on))
- toggle.setAttribute('aria-label',on?'Mute music':'Play music')
-}
-music.onplay=music.onpause=music.onerror=status
-function play(){if(wanted&&music.paused&&!document.hidden)music.play().catch(status)}
-toggle.onclick=()=>{wanted=music.paused;if(wanted)play();else music.pause()}
-document.addEventListener('click',e=>{if(!e.target.closest('#sound'))play()},true)
-star.addEventListener('pointerdown',play)
-input.addEventListener('keydown',play)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else if(music.currentTime>0)play()})
+let active=true
+function play(){if(active&&music.paused&&!document.hidden)music.play().catch(()=>{})}
+play()
+document.addEventListener('click',()=>{active=true;play()},true)
+document.addEventListener('pointerup',()=>{active=true;play()},true)
+document.addEventListener('keydown',()=>{active=true;play()},true)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else play()})
 function stop(){clearTimeout(timer);star.classList.remove('lit')}
 
 const duration=[0,7500,8000,6500,0,12000],bars=[...document.querySelectorAll('nav i')]
@@ -710,7 +698,7 @@ function tick(now){
  const part=Math.min(1,elapsed/duration[page])
  bars[page].style.setProperty('--fill',part)
  if(part<1)clockFrame=requestAnimationFrame(tick)
- else if(page===5){music.pause();music.currentTime=0;input.value='';show(0)}
+ else if(page===5){active=false;music.pause();music.currentTime=0;input.value='';show(0)}
  else show(page+1)
 }
 function resumeClock(){
