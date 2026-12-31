@@ -64,6 +64,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #sound[aria-pressed="true"] .slash{display:none}
 header{position:relative;z-index:1}
 @media(prefers-reduced-motion:no-preference){#sound[aria-pressed="true"] .waves{animation:pulse 1.6s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.38}}}
+
+nav i:after{transition:none;transform:scaleX(var(--fill,0))}
+main[data-page="1"],main[data-page="2"],main[data-page="3"],main[data-page="5"]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+figure{pointer-events:none}
 </style>
 <main>
 <figure></figure><canvas aria-hidden="true"></canvas>
@@ -697,6 +701,37 @@ star.addEventListener('pointerdown',play)
 input.addEventListener('keydown',play)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else if(music.currentTime>0)play()})
 function stop(){clearTimeout(timer);star.classList.remove('lit')}
+
+const duration=[0,7500,8000,6500,0,12000],bars=[...document.querySelectorAll('nav i')]
+let clockFrame,elapsed=0,lastTick=0,held=null,down=0,ignoreUntil=0
+function tick(now){
+ if(held!==null||document.hidden)return
+ elapsed+=Math.max(0,now-lastTick);lastTick=now
+ const part=Math.min(1,elapsed/duration[page])
+ bars[page].style.setProperty('--fill',part)
+ if(part<1)clockFrame=requestAnimationFrame(tick)
+ else if(page===5){music.pause();music.currentTime=0;input.value='';show(0)}
+ else show(page+1)
+}
+function resumeClock(){
+ cancelAnimationFrame(clockFrame)
+ if(duration[page]&&held===null&&!document.hidden){
+ lastTick=performance.now();clockFrame=requestAnimationFrame(tick)
+ }
+}
+function release(e){
+ if(held===null||e&&held!==e.pointerId)return
+ held=null
+ if(performance.now()-down>260)ignoreUntil=performance.now()+500
+ resumeClock()
+}
+$('main').addEventListener('pointerdown',e=>{
+ if(!duration[page]||!e.isPrimary||e.target.closest('button,input,footer'))return
+ held=e.pointerId;down=performance.now();cancelAnimationFrame(clockFrame)
+})
+window.addEventListener('pointerup',release)
+window.addEventListener('pointercancel',release)
+document.addEventListener('visibilitychange',()=>{if(document.hidden){held=null;stop()}resumeClock()})
 function show(n){
 
  const old=page,seq=++version,box=star.getBoundingClientRect(),base=$('main').getBoundingClientRect()
@@ -716,7 +751,10 @@ function show(n){
  $('#count').textContent='0'+(n+1)+' / 06'
  $('h1').textContent=heading;$('p').textContent=text;$('#go span').textContent=button
  input.hidden=n!==0;prev.hidden=n===0;star.hidden=n!==4;$('strong').hidden=n!==5
- document.querySelectorAll('i').forEach((el,k)=>el.classList.toggle('on',k<=n))
+ held=null
+ elapsed=0
+ bars.forEach((el,k)=>el.style.setProperty('--fill',k<n||k===n&&!duration[n]?1:0))
+ resumeClock()
 
  const img=new Image(),figure=$('figure')
  img.alt=''
@@ -753,6 +791,6 @@ star.onpointerdown=e=>{stop();star.setPointerCapture(e.pointerId);star.classList
 star.onpointerup=star.onpointercancel=stop
 star.oncontextmenu=e=>e.preventDefault()
 star.onclick=e=>{if(!e.detail)show(5)}
-$('main').onclick=e=>{if(page>0&&page<4&&!e.target.closest('button,input,footer')){let box=$('main').getBoundingClientRect();show(page+(e.clientX-box.left<box.width*.3?-1:1))}}
+$('main').onclick=e=>{if(performance.now()<ignoreUntil)return;if(page>0&&page<4&&!e.target.closest('button,input,footer')){let box=$('main').getBoundingClientRect();show(page+(e.clientX-box.left<box.width*.3?-1:1))}}
 show(0)
 </script></html>
