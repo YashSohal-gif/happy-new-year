@@ -24,26 +24,27 @@ input::placeholder{color:#ffeed6bb}
 @keyframes shine{to{transform:scale(1.75) rotate(90deg);text-shadow:0 0 60px #fff}}
 @keyframes float{0%,100%{transform:translateY(2px) rotate(-6deg)}50%{transform:translateY(-9px) rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body{background:#080604;color:#fff2d1}
+body:before{background:radial-gradient(ellipse at 50% 31%,#6c3f0d50,transparent 43%),radial-gradient(ellipse at 50% 115%,#a7671655,transparent 42%),#080604}
+main{max-width:480px}
+header,footer,em,#star{color:#efc473}
+h1{font-size:clamp(34px,5.5dvh,53px);margin:10px auto 15px}
+p{font-size:clamp(18px,2.6dvh,22px);color:#ebdabe;margin:12px auto 24px}
+#go{background:linear-gradient(110deg,#bf8331,#ffe5a2 47%,#d09a41);color:#241606;border:1px solid #ffdf90;box-shadow:0 4px 25px #e9a33426}
+#mail{width:100%;animation:none;filter:none;cursor:default}
+#mail svg{width:100%;height:clamp(135px,32dvh,330px);overflow:visible;filter:drop-shadow(0 0 9px #ec9d292e)}
+#mail g.motion{animation:drift 6s ease-in-out infinite}
+@keyframes drift{50%{transform:translateY(-6px)}}
+#star{font-size:68px;margin-bottom:10px}
+section{padding:12px 0}
+@media(max-height:680px){#mail svg{height:24dvh}header{margin-top:6px}p{margin-bottom:14px}}
 </style>
 <canvas id="sky"></canvas>
 <main><nav aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></nav>
 <header><span>☾ &nbsp; MIDNIGHT POST</span><button id="back" aria-label="Back">←</button><span id="date">31 DEC 26</span></header>
 <section aria-live="polite">
-<svg id="mail" viewBox="0 0 320 213" aria-hidden="true">
-<defs>
-<linearGradient id="paper" x2=".3" y2="1"><stop stop-color="#fff6d9"/><stop offset="1" stop-color="#e8b078"/></linearGradient>
-<radialGradient id="wax" cx=".32" cy=".23" r=".8"><stop stop-color="#f77b63"/><stop offset=".65" stop-color="#b52638"/><stop offset="1" stop-color="#720e28"/></radialGradient>
-</defs>
-<rect x="27" y="30" width="266" height="158" rx="7" fill="url(#paper)"/>
-<path d="M28 185L159 81L292 185Z" fill="#ffe3b9" stroke="#d8a173"/>
-<path d="M28 35L151 134Q160 141 170 134L292 35" fill="#ab673e" opacity=".35"/>
-<path d="M28 34Q28 30 35 30H286Q292 30 292 34L170 126Q160 134 150 126Z" fill="url(#paper)" stroke="#fff1ce"/>
-<circle cx="161" cy="124" r="27" fill="#723124" opacity=".5"/>
-<circle cx="160" cy="121" r="26" fill="url(#wax)" stroke="#991b2d" stroke-width="2"/>
-<circle cx="160" cy="121" r="20" fill="none" stroke="#ff9372"/>
-<path fill="#ffd799" d="M160 105Q162 119 174 121Q162 123 160 137Q158 123 146 121Q158 119 160 105"/>
-<path fill="#ffe497" d="M19 2q2 22 18 23Q21 27 19 48Q17 27 1 25Q17 23 19 2M298 137q2 19 16 20Q300 159 298 177Q296 159 282 157Q296 155 298 137"/>
-</svg>
+<div id="mail"></div>
 <h1 id="heading"></h1><p id="copy"></p>
 <input id="who" aria-label="First name, optional" maxlength="24" placeholder="Your first name" autocomplete="off">
 <button id="star" aria-label="Release your wish">✦</button>
@@ -55,16 +56,16 @@ let step=0,w,h,dots=[],sparks=[],next=0,timer
 function resize(){
  w=innerWidth;h=innerHeight;let r=Math.min(devicePixelRatio,2)
  c.width=w*r;c.height=h*r;ctx.setTransform(r,0,0,r,0,0)
- dots=Array.from({length:Math.min(650,w*h/2400)},()=>[Math.random()*w,Math.random()*h,Math.random()**4*1.6+.4,Math.random()*7])
+ dots=Array.from({length:Math.min(380,w*h/4100)},()=>[Math.random()*w,Math.random()*h,Math.random()**4*1.6+.4,Math.random()*7])
 }
 function burst(x,y){
- let color=['#ffcf78','#fff1bf','#ffa59e','#c9bdff'][Math.floor(Math.random()*4)]
+ let color=['#ffcf78','#fff1bf','#bf8122','#ffe195'][Math.floor(Math.random()*4)]
  for(let i=0;i<85;i++){let a=i*2.4,s=Math.random()**.35*130;sparks.push({x,y,u:s*Math.cos(a),v:s*Math.sin(a),color,start:performance.now()})}
 }
 function draw(t){
  ctx.clearRect(0,0,w,h)
  for(let [x,y,r,a] of dots){
- ctx.globalAlpha=.57+.4*Math.sin(t*.0015+a);ctx.fillStyle='#ffe7ba'
+ ctx.globalAlpha=.57+.4*Math.sin(t*.0015+a);ctx.fillStyle='#edb958'
  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()
  if(r>1.85){ctx.fillRect(x-.45,y-6,1,12);ctx.fillRect(x-4,y-.45,8,1)}
  }
@@ -78,21 +79,40 @@ function draw(t){
 }
 onresize=()=>{resize();if(reduce)draw(0)};onresize();if(!reduce)requestAnimationFrame(draw)
 const who=$('who'),star=$('star'),go=$('go')
+
+function picture(n){
+ const many=(count,fn)=>Array.from({length:count},(_,i)=>fn(i)).join('')
+ const glint='<path fill="url(#foil)" stroke="none" d="M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11"/>'
+ const moon='<circle cx="180" cy="107" r="80" fill="url(#halo)" stroke="none"/><path fill="url(#foil)" d="M206 42A67 67 0 1 0 245 129A61 61 0 0 1 206 42"/>'
+ const fir=many(38,i=>'<path transform="translate('+(i*10)+' '+(212+15*Math.sin(i*.24))+') scale(' +(.3+.6*Math.cos(i*17)**2)+')" d="M0 0V-50M-6-33L0-50 6-33M-9-20L0-40 9-20M-12-6L0-30 12-6" fill="#100b04"/>')
+ const hills='<path fill="#160e05" d="M0 197L65 134 100 159 144 120 215 173 289 114 360 180V234H0Z"/><path d="M39 161L65 134 55 164 70 151 96 174M263 136L289 114 277 148 294 132 322 159"/>'+fir
+ const sea=many(50,i=>'<path opacity="'+(.95-i/65)+'" d="M'+(180+Math.sin(i*7)*i-12-i*.4)+' '+(151+i*1.8)+'h'+(24+i*.75)+'"/>')
+ const burst=(x,y,r)=>'<g transform="translate('+x+' '+y+') scale('+r+')">'+many(54,i=>'<path transform="rotate('+i*6.667+')" d="M0 9Q4 38 0 '+(48+i%5*8)+'" stroke-dasharray="1 3 8 2" />')+'</g>'
+ const art=[
+ moon+'<g fill="#181006" stroke-width="1.6"><rect x="91" y="110" width="178" height="102" rx="5"/><path d="M92 210L180 144 268 210M92 112L180 174 268 112" fill="#301d08"/><circle cx="180" cy="170" r="17" fill="url(#foil)"/><path fill="#442407" d="M180 181Q160 165 173 163Q178 163 180 168Q189 156 192 169Z"/></g>',
+ '<g transform="rotate(25 180 120)"><path fill="url(#foil)" d="M163 186Q79 61 228 12L205 53 220 45 197 91 209 82Q200 151 163 186"/><path stroke="#382105" stroke-width="2" d="M146 221Q166 105 217 31"/></g><path d="M65 229Q120 206 186 218T314 211"/>',
+ '<circle cx="180" cy="94" r="51" fill="url(#foil)"/><path d="M12 151H348"/>'+sea+'<path fill="#100a03" d="M118 174H202L189 187H132ZM162 170V92L125 167ZM167 110L194 169H167Z"/>',
+ moon+hills+'<g fill="#170e04"><path d="M135 225V181L180 146 225 181V225ZM122 185L180 137 238 185 225 185 180 148 135 185Z"/><path fill="url(#foil)" d="M154 190H170V206H154ZM190 190H206V206H190Z"/></g>',
+ '',
+ burst(104,102,1.08)+burst(255,71,.76)+burst(268,169,.5)+'<text x="180" y="220" font-family="Georgia,serif" font-size="92" text-anchor="middle" fill="url(#foil)" stroke="#231302" stroke-width="1">2027</text>'
+ ]
+ return '<svg viewBox="0 0 360 250" aria-hidden="true"><defs><linearGradient id="foil" x2="1" y2=".4"><stop stop-color="#995a18"/><stop offset=".45" stop-color="#ffe7a0"/><stop offset=".72" stop-color="#d39736"/><stop offset="1" stop-color="#fff0ae"/></linearGradient><radialGradient id="halo"><stop stop-color="#ffb124" stop-opacity=".45"/><stop offset="1" stop-color="#d98d11" stop-opacity="0"/></radialGradient></defs><g fill="none" stroke="#dbac59" stroke-linejoin="round"><circle cx="180" cy="126" r="115" stroke-dasharray="1 5"/><circle cx="180" cy="126" r="109" opacity=".32"/><g class="motion">'+art[n]+'</g>'+many(14,i=>'<g transform="translate('+(180+142*Math.cos(i*2.4))+' '+(115+90*Math.sin(i*2.4))+') scale('+(.3+i%4*.2)+')">'+glint+'</g>')+'</g></svg>'
+}
 function show(n){
  clearTimeout(timer);star.classList.remove('charging');step=n;sparks=[]
  let person=who.value.trim()
  let [title,msg,label]=[
  ['A little letter<br><em>for you.</em>','Before the countdown, can I borrow a minute?','Open the letter  →'],
  ['Who’s opening<br><em>this letter?</em>','A nickname works, too.','Read my letter  →'],
- ['Hey, <em></em>','You know those tiny bits of a year that never make it into a photo dump?','Keep reading  →'],
- ['I’m thinking of<br><em>those bits.</em>','A laugh halfway through a serious conversation. A “reached home?” at midnight. I’m glad there’s a little bit of you in my year.','One more thing  →'],
+ ['Hey, <em></em>','“If I could keep just one thing from this year, I’d keep the sound of us laughing before either of us finished the story.”','Keep reading  →'],
+ ['My wish<br><em>for you.</em>','“May you always have a window lit for you and someone who stays up to hear how your day went.”','One more thing  →'],
  ['Keep one wish<br><em>to yourself.</em>','Hold the star until it leaves your hands.','Tap to release  ✧'],
  ['Happy New Year,<br><em></em>','I hope 2027 gives you a Tuesday so good you remember the date forever.','Read again  ↻']
  ][n]
  $('heading').innerHTML=title
  if(n===2||n===5)$('heading').querySelector('em').textContent=(person||'you')+(n===5?'!':'.')
  $('copy').textContent=msg;go.textContent=label
- $('mail').hidden=n!==0;who.hidden=n!==1;star.hidden=n!==4;$('back').hidden=!n;$('date').hidden=!!n
+ $('mail').hidden=n===4;$('mail').innerHTML=n===4?'':picture(n);$('mail').style.cursor=n===0?'pointer':'default';who.hidden=n!==1;star.hidden=n!==4;$('back').hidden=!n;$('date').hidden=!!n
  document.querySelector('footer').textContent=n===5?'01 JANUARY 2027':'NEW YEAR’S EVE'
  document.querySelectorAll('b').forEach((b,i)=>b.classList.toggle('on',i<=n))
  if(!reduce)document.querySelector('section').animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:650,easing:'ease-out'})
@@ -100,13 +120,13 @@ function show(n){
 }
 who.oninput=()=>go.textContent=who.value.trim()?'Read my letter  →':'Continue without a name  →'
 go.onclick=()=>{if(step===5)who.value='';show((step+1)%6);if(step===1)who.oninput()}
-$('mail').onclick=()=>go.click()
+$('mail').onclick=()=>{if(step===0)go.click()}
 $('back').onclick=()=>{show(step-1);if(step===1)who.oninput()}
 who.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){who.blur();go.click()}}
 star.onpointerdown=e=>{star.setPointerCapture(e.pointerId);star.classList.add('charging');clearTimeout(timer);timer=setTimeout(()=>show(5),1100)}
 star.onpointerup=star.onpointercancel=()=>{clearTimeout(timer);star.classList.remove('charging')}
 star.onclick=e=>{if(!e.detail)show(5)}
 star.oncontextmenu=e=>e.preventDefault()
-document.querySelector('main').onclick=e=>{if(!e.target.closest('button,input,svg')&&[2,3].includes(step))show(step+(e.clientX<w*.25?-1:1))}
+document.querySelector('main').onclick=e=>{if(!e.target.closest('button,input')&&[2,3].includes(step))show(step+(e.clientX<w*.25?-1:1))}
 show(0)
 </script></html>
